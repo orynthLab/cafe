@@ -19,6 +19,7 @@ dist/
 .DS_Store
 *.pem
 npm-debug.log*
+*.tsbuildinfo
 
 # prisma
 prisma/generated/
