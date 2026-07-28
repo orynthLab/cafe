@@ -12,7 +12,7 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript", "prettier"),
   {
-    ignores: [".next/**", "node_modules/**", "prisma/generated/**"],
+    ignores: [".next/**", "node_modules/**", "src/generated/prisma/**"],
   },
 ];
 
