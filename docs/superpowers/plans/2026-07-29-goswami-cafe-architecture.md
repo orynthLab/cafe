@@ -26,6 +26,7 @@
 ### Task 1: Project bootstrap — package.json, TypeScript, Next config
 
 **Files:**
+
 - Create: `package.json`
 - Create: `tsconfig.json`
 - Create: `next.config.ts`
@@ -33,6 +34,7 @@
 - Create: `src/app/` (directory placeholder via next step's files — no files yet)
 
 **Interfaces:**
+
 - Produces: npm scripts (`dev`, `build`, `start`, `lint`, `format`, `db:generate`, `db:migrate`, `db:studio`) that every later task's verification commands rely on.
 
 - [ ] **Step 1: Initialize package.json**
@@ -159,6 +161,7 @@ git commit -m "chore: bootstrap Next.js 15 + TypeScript project"
 ### Task 2: Tailwind v4 + shadcn/ui config
 
 **Files:**
+
 - Create: `postcss.config.mjs`
 - Create: `src/app/globals.css`
 - Create: `components.json`
@@ -166,6 +169,7 @@ git commit -m "chore: bootstrap Next.js 15 + TypeScript project"
 - Test: `src/lib/utils.test.ts`
 
 **Interfaces:**
+
 - Consumes: `@/*` alias from Task 1's `tsconfig.json`.
 - Produces: `cn(...inputs: ClassValue[]): string` from `src/lib/utils.ts`, used by every future shadcn component.
 
@@ -346,6 +350,7 @@ git commit -m "feat: add Tailwind v4 and shadcn/ui config"
 ### Task 3: ESLint, Prettier, Husky, lint-staged
 
 **Files:**
+
 - Create: `eslint.config.mjs`
 - Create: `.prettierrc`
 - Create: `.prettierignore`
@@ -353,6 +358,7 @@ git commit -m "feat: add Tailwind v4 and shadcn/ui config"
 - Modify: `package.json` (add `lint-staged` config)
 
 **Interfaces:**
+
 - Consumes: `npm run lint` / `npm run format` scripts from Task 1.
 - Produces: pre-commit hook that later tasks' commits will run through.
 
@@ -448,11 +454,13 @@ git commit -m "chore: add ESLint, Prettier, Husky pre-commit hook"
 ### Task 4: Environment variable validation
 
 **Files:**
+
 - Create: `src/lib/env.ts`
 - Create: `.env.example`
 - Test: `src/lib/env.test.ts`
 
 **Interfaces:**
+
 - Produces: `env.server` (validated server-side vars) and `env.client` (validated `NEXT_PUBLIC_*` vars), imported by Task 5's `prisma.ts` and Task 6's `auth.ts`.
 
 - [ ] **Step 1: Install zod**
@@ -591,10 +599,12 @@ git commit -m "feat: add validated environment variable schema"
 ### Task 5: Prisma + Neon adapter + Better Auth schema models
 
 **Files:**
+
 - Create: `prisma/schema.prisma`
 - Create: `src/lib/db/prisma.ts`
 
 **Interfaces:**
+
 - Consumes: `DATABASE_URL` from Task 4's `.env.example` contract.
 - Produces: `prisma` (singleton `PrismaClient` instance) from `src/lib/db/prisma.ts`, imported by Task 6's `auth.ts`.
 
@@ -752,11 +762,13 @@ git commit -m "feat: add Prisma schema with Neon adapter and Better Auth models"
 ### Task 6: Better Auth server, client, and API route
 
 **Files:**
+
 - Create: `src/lib/auth/auth.ts`
 - Create: `src/lib/auth/auth-client.ts`
 - Create: `src/app/api/auth/[...all]/route.ts`
 
 **Interfaces:**
+
 - Consumes: `prisma` from Task 5's `src/lib/db/prisma.ts`.
 - Produces: `auth` (server instance) from `src/lib/auth/auth.ts`; `authClient` (React hooks: `useSession`, `signIn`, `signOut`, etc.) from `src/lib/auth/auth-client.ts` — both consumed by future UI work, not by anything in this plan.
 
@@ -830,11 +842,13 @@ git commit -m "feat: wire Better Auth server, client, and API route"
 ### Task 7: Zustand store and shared types
 
 **Files:**
+
 - Create: `src/store/use-ui-store.ts`
 - Create: `src/types/index.ts`
 - Test: `src/store/use-ui-store.test.ts`
 
 **Interfaces:**
+
 - Produces: `useUiStore` hook (`{ isMobileNavOpen: boolean; toggleMobileNav(): void; setMobileNavOpen(open: boolean): void }`), the pattern future feature stores will follow.
 
 - [ ] **Step 1: Install Zustand**
@@ -920,12 +934,14 @@ git commit -m "feat: add Zustand UI store and shared types"
 ### Task 8: Providers and root layout
 
 **Files:**
+
 - Create: `src/components/providers/theme-provider.tsx`
 - Create: `src/components/providers/index.tsx`
 - Create: `src/config/site.ts`
 - Create: `src/app/layout.tsx`
 
 **Interfaces:**
+
 - Consumes: `WithChildren` from Task 7's `src/types/index.ts`; `globals.css` from Task 2.
 - Produces: `<Providers>` wrapper and `siteConfig` object, consumed by any future page.
 
@@ -1006,7 +1022,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
         <Providers>{children}</Providers>
       </body>
     </html>
@@ -1036,6 +1054,7 @@ git commit -m "feat: add global providers and root layout"
 ### Task 9: 3D/animation dependencies, asset folders, final verification
 
 **Files:**
+
 - Create: `public/models/.gitkeep`
 - Create: `public/textures/.gitkeep`
 - Create: `public/fonts/.gitkeep`
@@ -1045,6 +1064,7 @@ git commit -m "feat: add global providers and root layout"
 - Create: `src/hooks/.gitkeep`
 
 **Interfaces:**
+
 - Produces: nothing new consumed by code — this task installs remaining tech-stack dependencies and confirms the whole scaffold typechecks, lints, tests, and builds together.
 
 - [ ] **Step 1: Install remaining tech-stack dependencies**
@@ -1088,6 +1108,15 @@ git commit -m "chore: install 3D/animation dependencies and scaffold asset folde
 ```
 
 ---
+
+## Deviations From This Plan
+
+1. **Next.js pinned to `^15.5.22` (not `latest`).** Already noted inline in Task 1 — `next@latest` resolved to Next.js 16.2.12 at execution time, which is not the Next.js 15 the tech stack requires, so the human partner pinned to `next@15`.
+2. **TypeScript pinned to `^6.0.3` (not v7).** `@typescript-eslint` did not yet support TypeScript 7 at execution time, so TypeScript 6 was used to keep linting functional.
+3. **Prisma family pinned to `^6.19.3` (not v7).** Prisma 7 forbids `url`/`directUrl` in `schema.prisma` (a breaking change from the datasource config this plan relies on), so the 6.x line was used instead.
+4. **`src/lib/db/prisma.ts` uses `new PrismaNeon({ connectionString })` instead of the plan's `Pool`-instance constructor.** The installed `@prisma/adapter-neon` version's API takes a connection-string object directly rather than a `Pool` instance, so the constructor call differs from what Task 5's plan text assumed.
+5. **`src/types/css.d.ts` was added (not in the original plan).** TypeScript 6.0.3 raised a type error on the plain CSS side-effect import (`import "./globals.css"`) in `layout.tsx`; this ambient module declaration file fixes it.
+6. **`npm run build` initially failed in the sandboxed development environment with an EPERM error.** Root-caused to `@vercel/nft` (Next's build-time file tracer) statically globbing a dynamic `path.join(os.homedir(), ...)` expression inside Prisma's inlined dotenv loader, producing a wildcard scan that hit OS-ACL-denied legacy Windows profile junctions. Confirmed via `USERPROFILE=<empty dir> npx next build` succeeding — not a code defect, and expected to build cleanly in CI/Vercel/Linux environments.
 
 ## Self-Review Notes
 
