@@ -41,7 +41,13 @@ Run: `npm init -y`
 
 - [ ] **Step 2: Install core framework dependencies**
 
-Run: `npm install next@latest react@latest react-dom@latest`
+Run: `npm install next@15 react@19 react-dom@19`
+
+> **Note (added post-implementation, 2026-07-29):** the plan originally said
+> `next@latest`. At execution time this resolved to Next.js 16.2.12, not the
+> Next.js 15 the tech stack requires. Resolved by the human partner: pin to
+> `next@15` (with `react@19`/`react-dom@19`, the pairing Next 15's official
+> template uses) instead of accepting `latest`.
 
 - [ ] **Step 3: Install TypeScript dev dependencies**
 
