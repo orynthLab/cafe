@@ -5,42 +5,70 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+
+  /* Spice & Ember brand tokens */
+  --charcoal-ember: #1c1410;
+  --tandoor-clay: #c1502e;
+  --turmeric-gold: #d9a441;
+  --ghee-cream: #f3e9da;
+  --betel-green: #4a6741;
+  --smoke-grey: #8a7f73;
+
+  /* Light mode semantic mapping */
+  --background: var(--ghee-cream);
+  --foreground: var(--charcoal-ember);
+  --card: #fbf6ee;
+  --card-foreground: var(--charcoal-ember);
+  --popover: #fbf6ee;
+  --popover-foreground: var(--charcoal-ember);
+  --primary: var(--tandoor-clay);
+  --primary-foreground: var(--ghee-cream);
+  --secondary: #eadfc8;
+  --secondary-foreground: var(--charcoal-ember);
+  --muted: #eadfc8;
+  --muted-foreground: #6b6055;
+  --accent: var(--turmeric-gold);
+  --accent-foreground: var(--charcoal-ember);
+  --destructive: #a6341c;
+  --destructive-foreground: var(--ghee-cream);
+  --success: var(--betel-green);
+  --success-foreground: var(--ghee-cream);
+  --border: #dccdb0;
+  --input: #dccdb0;
+  --ring: var(--tandoor-clay);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: var(--charcoal-ember);
+  --foreground: var(--ghee-cream);
+  --card: #251c16;
+  --card-foreground: var(--ghee-cream);
+  --popover: #251c16;
+  --popover-foreground: var(--ghee-cream);
+  --primary: var(--tandoor-clay);
+  --primary-foreground: var(--ghee-cream);
+  --secondary: #332720;
+  --secondary-foreground: var(--ghee-cream);
+  --muted: #332720;
+  --muted-foreground: #a99a8c;
+  --accent: var(--turmeric-gold);
+  --accent-foreground: var(--charcoal-ember);
+  --destructive: #e5654a;
+  --destructive-foreground: var(--charcoal-ember);
+  --success: #6b8f5e;
+  --success-foreground: var(--charcoal-ember);
+  --border: #8a7f734d;
+  --input: #8a7f734d;
+  --ring: var(--tandoor-clay);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -50,6 +78,9 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -57,6 +88,9 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
 }
 
 @layer base {
@@ -64,6 +98,50 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
   }
+}
+
+@keyframes ember-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes steam-rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-40px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+.ember-glow {
+  animation: ember-pulse 3s ease-in-out infinite;
+}
+
+.steam-particle {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--ghee-cream);
+  opacity: 0.5;
+  animation: steam-rise 2.2s ease-in infinite;
+}
+
+.steam-particle-2 {
+  animation-delay: 0.6s;
+}
+
+.steam-particle-3 {
+  animation-delay: 1.2s;
 }
