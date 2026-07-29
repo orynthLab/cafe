@@ -1,4 +1,5 @@
 import { clampProgress } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
 
 interface LoadingScreenProps {
   progress?: number;
@@ -33,18 +34,7 @@ export function LoadingScreen({
       </p>
 
       {clampedProgress !== undefined && (
-        <div
-          role="progressbar"
-          aria-valuenow={clampedProgress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="bg-muted h-1 w-48 overflow-hidden rounded-full"
-        >
-          <div
-            className="bg-primary h-full transition-all duration-300"
-            style={{ width: `${clampedProgress}%` }}
-          />
-        </div>
+        <Progress value={clampedProgress} className="h-1 w-48" />
       )}
     </div>
   );
