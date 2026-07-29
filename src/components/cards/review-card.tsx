@@ -35,6 +35,7 @@ export function ReviewCard({
       <CardContent className="flex flex-col gap-2">
         <div
           className="flex gap-0.5"
+          role="img"
           aria-label={`${clampedRating} out of 5 stars`}
         >
           {Array.from({ length: 5 }, (_, index) => (

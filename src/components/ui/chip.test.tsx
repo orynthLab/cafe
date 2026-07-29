@@ -47,4 +47,19 @@ describe("Chip", () => {
       "true",
     );
   });
+
+  it("calls onRemove and not onClick when Remove button is activated via keyboard", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onRemove = vi.fn();
+    render(
+      <Chip onClick={onClick} onRemove={onRemove}>
+        Spicy
+      </Chip>,
+    );
+    screen.getByRole("button", { name: "Remove" }).focus();
+    await user.keyboard("{Enter}");
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });

@@ -21,6 +21,7 @@ export function Chip({
 }: ChipProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLSpanElement>) {
     if (!onClick) return;
+    if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       onClick();

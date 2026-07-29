@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Work_Sans, IBM_Plex_Mono } from "next/font/google";
+import { MotionConfig } from "framer-motion";
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -36,7 +37,9 @@ export default function RootLayout({
       <body
         className={`${fraunces.variable} ${workSans.variable} ${plexMono.variable} antialiased`}
       >
-        <Providers>{children}</Providers>
+        <MotionConfig reducedMotion="user">
+          <Providers>{children}</Providers>
+        </MotionConfig>
       </body>
     </html>
   );

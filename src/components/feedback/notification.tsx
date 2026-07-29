@@ -1,3 +1,5 @@
+"use client";
+
 import type { LucideIcon } from "lucide-react";
 import { Bell, X } from "lucide-react";
 import { cn } from "@/lib/utils";

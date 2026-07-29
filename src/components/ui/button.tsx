@@ -64,6 +64,7 @@ function Button({
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       disabled={disabled || loading}
+      aria-busy={loading}
       {...props}
     >
       {loading ? (
