@@ -18,6 +18,21 @@ export interface Scene3DProps {
   showFloor?: boolean;
 }
 
+/**
+ * Scene3D suspends on environment/asset load. Wrap it in a Suspense boundary,
+ * pairing the fallback with useSceneLoadingProgress + LoadingScreen:
+ *
+ * ```tsx
+ * const progress = useSceneLoadingProgress();
+ * <Suspense fallback={<LoadingScreen progress={progress} />}>
+ *   <Scene3D>...</Scene3D>
+ * </Suspense>
+ * ```
+ *
+ * Scene3D deliberately does not include its own internal Suspense boundary —
+ * the consuming page needs control over the fallback UI, which is the whole
+ * point of wiring useSceneLoadingProgress to LoadingScreen.
+ */
 export function Scene3D({ children, camera, showFloor = true }: Scene3DProps) {
   const [dpr, setDpr] = useState<[number, number]>([1, 2]);
 
