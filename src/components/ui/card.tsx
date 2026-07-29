@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { glassSurface } from "@/components/glass/glass-panel";
 
 function Card({
   className,
@@ -12,8 +13,7 @@ function Card({
       data-slot="card"
       className={cn(
         "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
-        variant === "glass" &&
-          "border-accent/20 bg-background/40 backdrop-blur-md shadow-none",
+        variant === "glass" && cn(glassSurface, "shadow-none"),
         className,
       )}
       {...props}

@@ -20,6 +20,7 @@ const badgeVariants = cva(
         link: "text-primary underline-offset-4 [a&]:hover:underline",
         spicy:
           "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
+        gold: "border-transparent bg-highlight text-highlight-foreground [a&]:hover:bg-highlight/90",
         fresh:
           "border-transparent bg-success text-success-foreground [a&]:hover:bg-success/90",
       },

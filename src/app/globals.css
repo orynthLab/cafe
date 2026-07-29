@@ -8,7 +8,7 @@
 
   /* Spice & Ember brand tokens */
   --charcoal-ember: #1c1410;
-  --tandoor-clay: #c1502e;
+  --tandoor-clay: #a8421f;
   --turmeric-gold: #d9a441;
   --ghee-cream: #f3e9da;
   --betel-green: #4a6741;
@@ -27,8 +27,10 @@
   --secondary-foreground: var(--charcoal-ember);
   --muted: #eadfc8;
   --muted-foreground: #6b6055;
-  --accent: var(--turmeric-gold);
+  --accent: #eadfc8;
   --accent-foreground: var(--charcoal-ember);
+  --highlight: var(--turmeric-gold);
+  --highlight-foreground: var(--charcoal-ember);
   --destructive: #a6341c;
   --destructive-foreground: var(--ghee-cream);
   --success: var(--betel-green);
@@ -51,9 +53,11 @@
   --secondary-foreground: var(--ghee-cream);
   --muted: #332720;
   --muted-foreground: #a99a8c;
-  --accent: var(--turmeric-gold);
-  --accent-foreground: var(--charcoal-ember);
-  --destructive: #e5654a;
+  --accent: #332720;
+  --accent-foreground: var(--ghee-cream);
+  --highlight: var(--turmeric-gold);
+  --highlight-foreground: var(--charcoal-ember);
+  --destructive: #c4472f;
   --destructive-foreground: var(--charcoal-ember);
   --success: #6b8f5e;
   --success-foreground: var(--charcoal-ember);
@@ -77,6 +81,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -133,7 +139,7 @@
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: var(--ghee-cream);
+  background: var(--smoke-grey);
   opacity: 0.5;
   animation: steam-rise 2.2s ease-in infinite;
 }

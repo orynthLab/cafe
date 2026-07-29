@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { Menu } from "lucide-react";
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { useUiStore } from "@/store/use-ui-store";
 import { siteConfig } from "@/config/site";
@@ -56,6 +62,9 @@ export function SiteHeader() {
             </Button>
           </DrawerTrigger>
           <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle className="sr-only">Navigation</DrawerTitle>
+            </DrawerHeader>
             <nav className="flex flex-col gap-6 p-6">
               {NAV_ITEMS.map((item) => (
                 <Link
