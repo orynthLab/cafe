@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
-import type { Mesh } from "three";
+import { SkeletonUtils } from "three-stdlib";
+import type { Group } from "three";
 import {
   resolveFoodModel,
   type FoodModelType,
@@ -21,7 +22,13 @@ export interface FoodModelProps {
 
 function GlbFoodModel({ path }: { path: string }) {
   const { scene } = useGLTF(path);
-  return <primitive object={scene} />;
+  // useGLTF caches the loaded scene by path, so every caller with the same
+  // path shares the same THREE.Object3D instance. Adding that shared object
+  // to more than one place in the scene graph would just move it between
+  // parents (Object3D.add() detaches from the previous parent), so each
+  // instance must render its own clone.
+  const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene]);
+  return <primitive object={cloned} />;
 }
 
 export function FoodModel({
@@ -31,26 +38,27 @@ export function FoodModel({
   rotation = [0, 0, 0],
   animation = "float",
 }: FoodModelProps) {
-  const meshRef = useRef<Mesh>(null);
+  const floatRef = useRef<Group>(null);
   const entry = resolveFoodModel(modelType);
 
-  useFloatingAnimation(meshRef, { enabled: animation === "float" });
+  useFloatingAnimation(floatRef, { enabled: animation === "float" });
 
   return (
     <group position={position} rotation={rotation} scale={scale}>
-      {entry.type === "glb" ? (
-        <Suspense fallback={null}>
-          <GlbFoodModel path={entry.path} />
-        </Suspense>
-      ) : (
-        <mesh
-          ref={meshRef}
-          geometry={foodGeometries[entry.geometry]}
-          material={foodMaterials[entry.material]}
-          castShadow
-          receiveShadow
-        />
-      )}
+      <group ref={floatRef}>
+        {entry.type === "glb" ? (
+          <Suspense fallback={null}>
+            <GlbFoodModel path={entry.path} />
+          </Suspense>
+        ) : (
+          <mesh
+            geometry={foodGeometries[entry.geometry]}
+            material={foodMaterials[entry.material]}
+            castShadow
+            receiveShadow
+          />
+        )}
+      </group>
     </group>
   );
 }
