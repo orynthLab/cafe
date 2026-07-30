@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { SidebarNav } from "@/components/design-system/sidebar-nav";
+import { DESIGN_SYSTEM_SECTIONS } from "@/components/design-system/sections-data";
+import { DesignTokensSection } from "./_sections/design-tokens-section";
+
+export const metadata: Metadata = {
+  title: "Design System — Goswami Cafe",
+  description:
+    "Internal living documentation for every reusable component in the Goswami Cafe design system.",
+};
+
+export default function DesignSystemPage() {
+  return (
+    <div className="mx-auto flex max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="min-w-0 flex-1">
+        <header className="mb-12">
+          <h1 className="font-display text-4xl font-bold">Design System</h1>
+          <p className="text-muted-foreground mt-2 max-w-2xl">
+            The internal, living documentation for every reusable component
+            built for Goswami Cafe. Not part of the customer-facing site.
+          </p>
+        </header>
+
+        <DesignTokensSection />
+      </div>
+
+      <SidebarNav sections={DESIGN_SYSTEM_SECTIONS} />
+    </div>
+  );
+}
