@@ -88,7 +88,7 @@ export function SidebarNav({ sections }: SidebarNavProps) {
         <NavLinks sections={sections} activeId={activeId} />
       </nav>
 
-      <div className="sticky top-4 z-30 mb-4 lg:hidden">
+      <div className="sticky top-4 z-30 mb-4 order-first lg:order-none lg:hidden">
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
           <DrawerTrigger asChild>
             <Button variant="outline" size="sm">
