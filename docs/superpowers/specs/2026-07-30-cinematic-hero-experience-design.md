@@ -20,6 +20,9 @@ See the "Experience Engine architecture" and "Audio foundation" sections
 below, and the chat response accompanying this revision for the full
 rationale on each change, including where a literal reading of the request
 would have over-engineered for two scenes and what was scoped down instead.
+A second, smaller revision (same day) adds the Experience Event system
+described below — a lightweight pub/sub layer inside the engine, not a
+message bus or new dependency.
 
 ## Purpose
 
@@ -88,11 +91,20 @@ src/experience/
                                        definitions (see scenes/ below), drives
                                        the active scene through the state
                                        machine, and exposes {activeSceneId,
-                                       isIntroPlaying, skip()} to consumers.
-                                       This is the orchestration algorithm
-                                       that would otherwise live inline in
-                                       hero-experience.tsx — relocated and
-                                       named, not new complexity.
+                                       isIntroPlaying, skip(), events} to
+                                       consumers. This is the orchestration
+                                       algorithm that would otherwise live
+                                       inline in hero-experience.tsx —
+                                       relocated and named, not new
+                                       complexity. Creates one
+                                       experience-events bus per mount
+                                       (useRef) and emits the named events
+                                       (see "Experience Event system" below)
+                                       at each state-machine transition.
+    experience-events.ts              Factory: createExperienceEventBus() —
+                                       a ~20-line typed on/emit pub/sub, zero
+                                       dependencies, no React Context. Pure,
+                                       real Vitest coverage.
   state/
     scene-state-machine.ts            createSceneStateMachine(states,
                                        transitions) — generic, content-
@@ -208,21 +220,67 @@ Reused unchanged: `SiteHeader`, `SiteFooter`, `Scene3D`, `FoodModel`,
 `MagneticButton`, `GlassReflection`, `LoadingScreen`'s visual language
 (ember-glow, `.steam-particle` CSS).
 
+## Experience Event system
+
+A small internal pub/sub inside the engine — not a message bus, not a new
+dependency, not React Context. `createExperienceEventBus()` is a plain
+factory (`Map<EventType, Set<Handler>>` under the hood) returning
+`{ on(type, handler) => unsubscribe, emit(type, payload) }`, typed against
+a fixed event map so every `emit`/`on` call is checked at compile time.
+`use-experience-engine.ts` creates exactly one instance per
+`HeroExperience` mount and passes it down as the `events` value returned
+alongside `activeSceneId`.
+
+**This does not replace React state as the rendering mechanism.**
+`hero-canvas.tsx`, `hero-content.tsx`, and `food-stage-content.tsx` still
+render off `activeSceneId` (plain reactive state, passed as props) exactly
+as described above — that's simpler and already type-safe. The event bus
+is a side-channel broadcast for consumers that shouldn't need to depend on
+Hero's component tree or React state shape at all: today that's nothing
+(this sub-project has no analytics or audio yet), but the seam exists from
+the start so those systems can be added later without touching the engine,
+Hero, or Food Stage code.
+
+Event vocabulary (fixed, typed — not an open-ended string channel):
+
+| Event                | Payload                          | Emitted when                                                                                                                                                                                                 |
+| -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `INTRO_STARTED`      | —                                | The timeline manager begins playing the full intro timeline (never fires if reduced-motion/session-replay short-circuits it)                                                                                 |
+| `INTRO_FINISHED`     | —                                | The intro's single completion path runs — natural end of beat 4, or Skip. Always fires exactly once, whichever path reaches it                                                                               |
+| `HERO_ENTERED`       | —                                | State machine transitions `INTRO → HERO` (immediately after `INTRO_FINISHED`)                                                                                                                                |
+| `HERO_EXITED`        | —                                | State machine transitions `HERO → FOOD_STAGE` (the sentinel `IntersectionObserver` firing)                                                                                                                   |
+| `FOOD_STAGE_ENTERED` | —                                | Same transition as above, emitted immediately after `HERO_EXITED`                                                                                                                                            |
+| `FOOD_SELECTED`      | `{ foodType: FoodModelType }`    | A dish chip is clicked in `food-stage-content.tsx` — emitted alongside the existing state update that drives the camera focus, not instead of it                                                             |
+| `SCENE_CHANGED`      | `{ from: SceneId, to: SceneId }` | Emitted on every state-machine transition, in addition to whichever specific event(s) above also fire — the generic catch-all for a consumer that only cares "something changed," not the specific semantics |
+
+The `INTRO_STARTED`/`HERO_ENTERED`/etc. → specific-event mapping is owned
+by `use-experience-engine.ts`, not `scene-state-machine.ts` — the state
+machine stays fully generic (it has no idea what "HERO" means), while the
+engine (which already knows it's wiring up Hero + Food Stage scenes) maps
+each generic transition to the Hero-specific event name(s).
+
+**Note on "Camera Controller" reacting to events:** the Phase 2
+`CameraController` component itself is not modified or made event-aware —
+that would violate the "no changes to the 3D engine" constraint. What
+reacts to `SCENE_CHANGED`/`FOOD_STAGE_ENTERED` is `use-camera-preset.ts`,
+the experience-layer hook that resolves a scene into the props
+`CameraController` already accepts. `CameraController` keeps doing exactly
+what it does today — re-tweening when its `targetPosition` prop changes —
+with no knowledge that an event system exists upstream of it.
+
 ## Audio foundation (architecture seam, not implemented)
 
 No audio module, no `src/experience/audio/` folder, and no abstraction
 interfaces are created in this sub-project. An abstraction with zero
 consumers has nothing to implement against and nothing to verify — it would
 be exactly the kind of speculative scaffolding this project avoids
-elsewhere. Instead, the engine already provides the seam a real
-implementation would need: `use-experience-engine.ts` and
-`use-timeline-manager.ts` emit scene-transition and timeline-beat events
-(`onSceneEnter`, `onBeat`) as part of their normal operation, driving the
-visual side of the intro/transition. When audio is built, a future
-`useExperienceAudio` (or similar) subscribes to those same events —
-no change to the engine, timeline manager, or state machine will be
-required to add it. This satisfies "prepare the architecture" without
-shipping unused code.
+elsewhere. Instead, the Experience Event system above already provides the
+seam a real implementation would need — `INTRO_STARTED` (start ambient
+sound), `FOOD_SELECTED` (a UI blip), `HERO_EXITED`/`FOOD_STAGE_ENTERED`
+(a transition cue), etc. When audio is built, a future `useExperienceAudio`
+subscribes to `engine.events.on(...)` — no change to the engine, timeline
+manager, or state machine will be required to add it. This satisfies
+"prepare the architecture" without shipping unused code.
 
 ## Cinematic timeline choreography
 
@@ -324,9 +382,10 @@ existing in the DOM.
 
 - **Real Vitest coverage:** `use-intro-played.ts` (sessionStorage flag
   logic), `scene-state-machine.ts` (pure state-transition function — this is
-  new testable surface area the original spec didn't have), `camera-
-presets.ts` + `use-camera-preset.ts` (pure lookup, trivial but cheap to
-  cover), and any pure reduced-motion-check helper extracted from
+  new testable surface area the original spec didn't have), `experience-
+events.ts` (pub/sub on/emit/unsubscribe — pure, no DOM dependency),
+  `camera-presets.ts` + `use-camera-preset.ts` (pure lookup, trivial but
+  cheap to cover), and any pure reduced-motion-check helper extracted from
   `use-timeline-manager.ts`.
 - **`tsc`/`eslint` only, no bespoke test:** `hero-experience.tsx`,
   `intro-overlay.tsx`, `hero-canvas.tsx`, `hero-content.tsx`,
