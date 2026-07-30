@@ -45,6 +45,7 @@ export function useTimelineManager({
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isIntroPlaying, setIsIntroPlaying] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const completedRef = useRef(false);
   const skipRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -55,14 +56,13 @@ export function useTimelineManager({
   }, []);
 
   const complete = useCallback(() => {
-    setCompleted((already) => {
-      if (already) return already;
-      setIsIntroPlaying(false);
-      markIntroPlayed();
-      events.emit("INTRO_FINISHED", undefined);
-      onIntroComplete();
-      return true;
-    });
+    if (completedRef.current) return;
+    completedRef.current = true;
+    setCompleted(true);
+    setIsIntroPlaying(false);
+    markIntroPlayed();
+    events.emit("INTRO_FINISHED", undefined);
+    onIntroComplete();
   }, [markIntroPlayed, events, onIntroComplete]);
 
   useEffect(() => {
