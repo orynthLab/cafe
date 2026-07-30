@@ -8,6 +8,7 @@ import { CardsSection } from "./_sections/cards-section";
 import { FeedbackSection } from "./_sections/feedback-section";
 import { NavigationSection } from "./_sections/navigation-section";
 import { DialogsSection } from "./_sections/dialogs-section";
+import { LoadingSection } from "./_sections/loading-section";
 
 export const metadata: Metadata = {
   title: "Design System — Goswami Cafe",
@@ -34,6 +35,7 @@ export default function DesignSystemPage() {
         <FeedbackSection />
         <NavigationSection />
         <DialogsSection />
+        <LoadingSection />
       </div>
 
       <SidebarNav sections={DESIGN_SYSTEM_SECTIONS} />
