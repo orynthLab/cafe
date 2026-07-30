@@ -1342,10 +1342,12 @@ The Hero↔Food Stage content cross-fade is driven directly by `engine.activeSce
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { Group } from "three";
 import { SiteHeader } from "@/components/layout/site-header";
+import { LoadingScreen } from "@/components/loading/loading-screen";
+import { useSceneLoadingProgress } from "@/hooks/use-scene-loading-progress";
 import { useActiveBreakpoint } from "@/hooks/use-active-breakpoint";
 import { useExperienceEngine } from "@/experience/engine/use-experience-engine";
 import { useTimelineManager } from "@/experience/timeline/use-timeline-manager";
@@ -1365,6 +1367,11 @@ const HeroCanvas = dynamic(
   () => import("./hero-canvas").then((mod) => mod.HeroCanvas),
   { ssr: false },
 );
+
+function HeroCanvasLoadingFallback() {
+  const progress = useSceneLoadingProgress();
+  return <LoadingScreen progress={progress} message="Loading dishes..." />;
+}
 
 const DISH_X: Record<FoodModelType, number> = {
   noodles: -4,
@@ -1448,12 +1455,14 @@ export function HeroExperience() {
             className="from-primary/20 via-background to-background absolute inset-0 bg-gradient-to-b"
           />
         ) : (
-          <HeroCanvas
-            dishes={dishes}
-            cameraPreset={isFoodStage ? "FOOD_STAGE" : "HERO"}
-            dishGroupRefs={dishGroupRefs}
-            onReady={handleDishesReady}
-          />
+          <Suspense fallback={<HeroCanvasLoadingFallback />}>
+            <HeroCanvas
+              dishes={dishes}
+              cameraPreset={isFoodStage ? "FOOD_STAGE" : "HERO"}
+              dishGroupRefs={dishGroupRefs}
+              onReady={handleDishesReady}
+            />
+          </Suspense>
         )}
 
         <motion.div
@@ -1492,6 +1501,8 @@ export function HeroExperience() {
   );
 }
 ```
+
+`HeroCanvas` is wrapped in `<Suspense fallback={<HeroCanvasLoadingFallback/>}>` — `Scene3D`'s own docstring requires this (it suspends while `SceneEnvironment` loads its HDRI), and `HeroCanvasLoadingFallback` follows the exact same `useSceneLoadingProgress` + `LoadingScreen` pairing already established for the `/design-system` 3D Showcase in Phase 2. This also fixes a subtler timing question: `HeroCanvas`'s `onReady()` effect (Task 8) only commits once this Suspense boundary actually resolves — react-three-fiber's Suspense integration defers the suspended subtree's effects until the real content mounts — so `dishGroupRefs.current` is guaranteed fully populated by the time `onReady()` fires, not just "very likely populated by then" as it would be without the boundary.
 
 Below the `base` breakpoint (< 640px), `HeroCanvas` is never dynamically imported at all — the static gradient renders instead, so the 3D bundle chunk is never fetched on the smallest screens (not just hidden after loading). `PerformanceGuard`'s existing adaptive-DPR behavior (already built into `Scene3D`) is the only _post-mount_ quality lever for everyone else; there's no pre-mount GPU-capability check beyond viewport width, since Phase 2 never built one and inventing a new capability heuristic now would be new, untested engine-adjacent logic beyond this sub-project's scope.
 
