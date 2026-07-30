@@ -1,7 +1,25 @@
 # Goswami Cafe — Cinematic Hero Experience (Phase 3, Sub-project 1) — Design
 
 Date: 2026-07-30
-Status: Approved
+Status: Approved (architecture refined 2026-07-30 — see Revision note)
+
+## Revision note
+
+The implementation strategy below (component list, timeline beats, transition
+mechanics, accessibility/SEO/performance/testing approach) is unchanged from
+the originally approved spec. What changed is _ownership_: orchestration
+logic that was going to live directly inside `hero-experience.tsx` and
+`use-hero-timeline.ts` is now split into a small `src/experience/` layer
+(state machine, timeline manager, camera presets, config, scene
+definitions) so that sub-projects 2–3 and later phases (Menu, Gallery,
+Kitchen Tour) can plug new scenes into the same engine without touching
+Hero's code. Scope discipline still applies: only the `HERO`/`FOOD_STAGE`
+(and `INTRO`) states, camera presets, and config this sub-project actually
+needs are built — nothing is stubbed out for pages that don't exist yet.
+See the "Experience Engine architecture" and "Audio foundation" sections
+below, and the chat response accompanying this revision for the full
+rationale on each change, including where a literal reading of the request
+would have over-engineered for two scenes and what was scoped down instead.
 
 ## Purpose
 
@@ -37,14 +55,98 @@ way the `/design-system` page grew task-by-task in Phase 2.
   to any of them, no duplicated 3D logic.** New behavior (entrance
   animations, camera transitions) is achieved purely by orchestrating these
   components from the outside (wrapping `<group>` refs, changing the
-  `camera` prop `Scene3D` already reacts to).
+  `camera` prop `Scene3D` already reacts to — now resolved from a named
+  preset instead of inlined, see Experience Engine architecture below, but
+  the prop shape `Scene3D` receives is identical to what it accepts today).
+- `src/lib/3d/food-model-registry.ts` (Phase 2) is **extended in place**,
+  not moved or duplicated — new optional fields (`category`, `steamEnabled`,
+  `floatingAnimation`, `lightingProfile`) are added to the existing
+  `FOOD_MODEL_REGISTRY` entries. `FoodModel` and its existing Phase 2 tests
+  are untouched; this sub-project only reads the new fields.
 - `SiteHeader`/`SiteFooter` (Phase 2) are reused as-is. `/menu` and
   `/reservations` don't exist yet — Hero CTAs link there anyway (same
   accepted forward-link pattern as `/design-system`'s Navigation section).
 
-## Component architecture
+## Experience Engine architecture
+
+Components render; `src/experience/` orchestrates. This is a genuine
+architectural layer (not a UI component) sitting between `page.tsx` and the
+rendering components, so that later Phase 3 sub-projects and later phases
+(Menu, Gallery, Kitchen Tour) can register new scenes with the same engine
+instead of copying Hero's orchestration logic. It's scoped tightly: only
+the `INTRO`/`HERO`/`FOOD_STAGE` states, the `HERO`/`FOOD_STAGE` camera
+presets, and the Hero/Food-Stage config this sub-project actually needs are
+built. Nothing is stubbed out for scenes, presets, or pages that don't
+exist yet — the _shape_ of each module (a generic state machine, a preset
+lookup, a scene-definition list the engine consumes) is what makes adding
+the next scene later a matter of adding a file, not modifying this one.
 
 ```
+src/experience/
+  engine/
+    use-experience-engine.ts          Hook. Takes an ordered list of Scene
+                                       definitions (see scenes/ below), drives
+                                       the active scene through the state
+                                       machine, and exposes {activeSceneId,
+                                       isIntroPlaying, skip()} to consumers.
+                                       This is the orchestration algorithm
+                                       that would otherwise live inline in
+                                       hero-experience.tsx — relocated and
+                                       named, not new complexity.
+  state/
+    scene-state-machine.ts            createSceneStateMachine(states,
+                                       transitions) — generic, content-
+                                       agnostic, no Hero-specific knowledge.
+                                       Pure functions (current state + event
+                                       → next state), real Vitest coverage.
+                                       This sub-project instantiates it with
+                                       exactly 3 states: INTRO, HERO,
+                                       FOOD_STAGE. Later sub-projects add
+                                       their own states without editing this
+                                       file.
+  timeline/
+    use-timeline-manager.ts           Replaces the originally-specified
+                                       use-hero-timeline.ts 1:1 — same
+                                       responsibility (build/play the GSAP
+                                       timeline, short-circuit for
+                                       prefers-reduced-motion / same-session
+                                       replay), but built from the beat list
+                                       in hero.config.ts and emitting scene-
+                                       transition events the engine listens
+                                       for, instead of the Hero component
+                                       owning gsap calls directly.
+  camera/
+    use-camera-preset.ts              Resolves a named preset from
+                                       registry/camera-presets.ts into the
+                                       exact props Scene3D's `camera` already
+                                       accepts. CameraController itself is
+                                       untouched.
+  config/
+    hero.config.ts                    Hero + Food Stage content: title,
+                                       subtitle, CTA buttons (label + href),
+                                       featured foods (which of the 5 dish
+                                       types appear in each act), camera
+                                       preset names, intro-enabled flag,
+                                       beat timings. Distinct from the
+                                       existing app-wide src/config/site.ts
+                                       (name/description/url) — this is
+                                       per-experience content, not site
+                                       metadata.
+  registry/
+    camera-presets.ts                 HERO and FOOD_STAGE presets only
+                                       ({initialPosition, targetPosition,
+                                       lookAt, duration, ease} — the same
+                                       shape CameraControllerProps already
+                                       takes). No Menu/Gallery/Kitchen/
+                                       Checkout presets until those pages
+                                       exist and their actual camera needs
+                                       are known.
+  scenes/
+    hero-scene.ts                     Wires hero.config.ts + the HERO camera
+                                       preset + the state machine's HERO
+                                       state into one Scene definition.
+    food-stage-scene.ts               Same, for FOOD_STAGE.
+
 src/app/page.tsx                        Server Component. Exports metadata.
                                          Renders <SiteHeader/>, <HeroExperience/>,
                                          <SiteFooter/> (footer is a placeholder
@@ -52,41 +154,53 @@ src/app/page.tsx                        Server Component. Exports metadata.
                                          real Footer section).
 
 src/components/home/
-  hero-experience.tsx                   "use client". Orchestrator — owns the
-                                         GSAP master timeline + the Hero→Food
-                                         Stage scroll trigger. Mounts everything
-                                         below. The one necessarily-large client
-                                         boundary (shared canvas + shared timeline
-                                         + shared scroll state can't be split
-                                         across Server Component boundaries
-                                         without prop-drilling refs).
-  intro-overlay.tsx                     "use client". Black screen + wordmark
-                                         reveal + CSS steam accent. Self-removes
-                                         after the intro beat or on Skip.
-                                         aria-hidden.
+  hero-experience.tsx                   "use client". Thin now: calls
+                                         useExperienceEngine([heroScene,
+                                         foodStageScene]) and renders
+                                         <IntroOverlay/>, <HeroCanvas/>,
+                                         <HeroContent/>, <FoodStageContent/>
+                                         based on the engine's active scene.
+                                         Still the one necessarily-client
+                                         boundary (shared canvas + shared
+                                         engine state can't be split across
+                                         Server Component boundaries without
+                                         prop-drilling refs) — it just no
+                                         longer *owns* the orchestration
+                                         logic itself.
+  intro-overlay.tsx                     "use client". Unchanged from the
+                                         original spec: black screen +
+                                         wordmark reveal + CSS steam accent,
+                                         self-removes after the intro beat
+                                         or on Skip, aria-hidden.
   hero-canvas.tsx                       "use client". next/dynamic(ssr:false).
+                                         Unchanged except it reads camera
+                                         props via use-camera-preset.ts
+                                         instead of inlining coordinates.
                                          The persistent Scene3D: 4 dishes for
                                          Act 1 (noodles, coffee, burger, pizza),
                                          a 5th (momos) joins for Act 2. Sticky-
                                          positioned wrapper. Mobile/low-power
                                          fallback (static CSS hero) lives here.
-  hero-content.tsx                      "use client" (needs GSAP refs). Act 1
-                                         overlay: real h1, subcopy, CTA buttons
-                                         (MagneticButton-wrapped), scroll
-                                         indicator. Always in the DOM at full
-                                         opacity by default (see Accessibility).
-  food-stage-content.tsx                "use client". Act 2 overlay: heading,
-                                         copy, dish-selector Chips (same pattern
-                                         as /design-system's 3D Showcase).
-  use-hero-timeline.ts                  Hook. Builds/plays the GSAP master
-                                         timeline; short-circuits to the settled
-                                         state for prefers-reduced-motion or a
-                                         same-session replay. No bespoke test
-                                         (GSAP orchestration, tsc/eslint only).
-  use-intro-played.ts                   Hook. sessionStorage-backed "has the
-                                         intro played this session" flag — pure,
-                                         mockable, gets real Vitest coverage
-                                         (same pattern as useActiveBreakpoint).
+  hero-content.tsx                      "use client" (needs GSAP refs).
+                                         Unchanged except copy comes from
+                                         hero.config.ts instead of hardcoded
+                                         JSX text. Act 1 overlay: real h1,
+                                         subcopy, CTA buttons (MagneticButton-
+                                         wrapped), scroll indicator. Always in
+                                         the DOM at full opacity by default
+                                         (see Accessibility).
+  food-stage-content.tsx                "use client". Same treatment as
+                                         hero-content.tsx. Act 2 overlay:
+                                         heading, copy, dish-selector Chips
+                                         (same pattern as /design-system's 3D
+                                         Showcase).
+
+src/hooks/
+  use-intro-played.ts                    Unchanged, stays here — a generic
+                                          sessionStorage-flag hook, not
+                                          experience-specific. Pure,
+                                          mockable, real Vitest coverage
+                                          (same pattern as useActiveBreakpoint).
 ```
 
 Reused unchanged: `SiteHeader`, `SiteFooter`, `Scene3D`, `FoodModel`,
@@ -94,9 +208,26 @@ Reused unchanged: `SiteHeader`, `SiteFooter`, `Scene3D`, `FoodModel`,
 `MagneticButton`, `GlassReflection`, `LoadingScreen`'s visual language
 (ember-glow, `.steam-particle` CSS).
 
+## Audio foundation (architecture seam, not implemented)
+
+No audio module, no `src/experience/audio/` folder, and no abstraction
+interfaces are created in this sub-project. An abstraction with zero
+consumers has nothing to implement against and nothing to verify — it would
+be exactly the kind of speculative scaffolding this project avoids
+elsewhere. Instead, the engine already provides the seam a real
+implementation would need: `use-experience-engine.ts` and
+`use-timeline-manager.ts` emit scene-transition and timeline-beat events
+(`onSceneEnter`, `onBeat`) as part of their normal operation, driving the
+visual side of the intro/transition. When audio is built, a future
+`useExperienceAudio` (or similar) subscribes to those same events —
+no change to the engine, timeline manager, or state machine will be
+required to add it. This satisfies "prepare the architecture" without
+shipping unused code.
+
 ## Cinematic timeline choreography
 
-One GSAP timeline, gated up front in `use-hero-timeline.ts`:
+One GSAP timeline, built by `use-timeline-manager.ts` from the beat list in
+`hero.config.ts`, gated up front:
 
 ```
 if (prefersReducedMotion || introAlreadyPlayedThisSession) {
@@ -135,12 +266,15 @@ Framer Motion `useScroll`/`useTransform` (a progress-driven cross-fade, not
 a scroll-hijack).
 
 An `IntersectionObserver` on a sentinel `div` at the wrapper's midpoint
-fires the Act 1 → Act 2 transition **once**, on enter (no scroll-scrubbing):
+dispatches a single `HERO → FOOD_STAGE` event to `use-experience-engine.ts`
+(no scroll-scrubbing) — the state machine transition, not a component-local
+`useState`, is what drives everything downstream:
 
-1. `Scene3D`'s `camera` prop changes from the Hero framing to the wide
-   5-dish framing — `CameraController` already re-tweens automatically on
-   `targetPosition` change (confirmed from its current implementation), no
-   new camera logic needed.
+1. `use-camera-preset.ts` resolves the `FOOD_STAGE` preset and `Scene3D`'s
+   `camera` prop changes from the Hero framing to the wide 5-dish framing —
+   `CameraController` already re-tweens automatically on `targetPosition`
+   change (confirmed from its current implementation), no new camera logic
+   needed.
 2. Momos (the 5th dish) scales in from 0 to join the row.
 3. `HeroContent` fades out, `FoodStageContent` fades in.
 
@@ -189,13 +323,18 @@ existing in the DOM.
 ## Testing approach
 
 - **Real Vitest coverage:** `use-intro-played.ts` (sessionStorage flag
-  logic) and any pure reduced-motion-check helper extracted from
-  `use-hero-timeline.ts`.
+  logic), `scene-state-machine.ts` (pure state-transition function — this is
+  new testable surface area the original spec didn't have), `camera-
+presets.ts` + `use-camera-preset.ts` (pure lookup, trivial but cheap to
+  cover), and any pure reduced-motion-check helper extracted from
+  `use-timeline-manager.ts`.
 - **`tsc`/`eslint` only, no bespoke test:** `hero-experience.tsx`,
   `intro-overlay.tsx`, `hero-canvas.tsx`, `hero-content.tsx`,
-  `food-stage-content.tsx`, `use-hero-timeline.ts`'s GSAP orchestration —
-  consistent with this project's established precedent that GSAP/WebGL
-  DOM-orchestration code isn't unit-tested.
+  `food-stage-content.tsx`, `use-experience-engine.ts`, `use-timeline-
+manager.ts`'s GSAP orchestration, `hero-scene.ts`/`food-stage-scene.ts`
+  (declarative wiring, no branching logic) — consistent with this project's
+  established precedent that GSAP/WebGL DOM-orchestration code isn't unit-
+  tested.
 - **Manual verification:** a live dev-server smoke test (pattern already
   used by several Phase 2 implementers) confirming the timeline plays, Skip
   works, reduced-motion short-circuits correctly, and the Food Stage
@@ -204,7 +343,9 @@ existing in the DOM.
 ## Explicitly out of scope
 
 - Sections 4–11 of the homepage (Featured Dishes through Footer) — later
-  sub-projects.
+  sub-projects (they will add their own scenes to `src/experience/scenes/`
+  and their own states to the scene-state-machine instantiation, without
+  modifying Hero's files).
 - Real GLB food models / a real logo asset — the project has neither today;
   this sub-project ships with the existing placeholders and wordmark.
 - Scroll-scrubbed camera movement — the Food Stage camera transition is a
@@ -213,3 +354,10 @@ existing in the DOM.
   not a reduced 3D scene.
 - Any change to the Phase 2 3D engine or motion/UI kit components — all are
   consumed exactly as they exist today.
+- Audio implementation of any kind — only the event seam (`onSceneEnter`,
+  `onBeat`) is provided; see "Audio foundation" above.
+- Camera presets, config entries, or state-machine states for Menu,
+  Gallery, Kitchen, Checkout, or any other future page — added by whichever
+  sub-project/phase actually builds that page, once its real needs are
+  known.
+- Moving or duplicating `food-model-registry.ts` — it's extended in place.
