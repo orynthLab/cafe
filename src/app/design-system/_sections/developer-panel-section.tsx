@@ -1,10 +1,8 @@
 import { ShowcaseSection } from "@/components/design-system/showcase-section";
 import { PropsTable } from "@/components/design-system/props-table";
 import { DevPanelLive } from "@/components/design-system/dev-panel-live";
-import {
-  SPACING_SCALE,
-  SEMANTIC_COLOR_TOKENS,
-} from "@/components/design-system/design-tokens-data";
+import { SEMANTIC_COLOR_TOKENS } from "@/components/design-system/design-tokens-data";
+import { SpacingScale } from "@/components/design-system/spacing-scale";
 import {
   BUTTON_VARIANTS,
   BADGE_VARIANTS,
@@ -26,14 +24,36 @@ export function DeveloperPanelSection() {
           Breakpoints
         </h3>
         <PropsTable
+          columns={{ type: "Min width", default: "Prefix" }}
           rows={[
-            { name: "sm", type: "640px", description: "Small tablets and up" },
-            { name: "md", type: "768px", description: "Tablets and up" },
-            { name: "lg", type: "1024px", description: "Laptops and up" },
-            { name: "xl", type: "1280px", description: "Desktops and up" },
+            {
+              name: "sm",
+              type: "640px",
+              default: "sm:",
+              description: "Small tablets and up",
+            },
+            {
+              name: "md",
+              type: "768px",
+              default: "md:",
+              description: "Tablets and up",
+            },
+            {
+              name: "lg",
+              type: "1024px",
+              default: "lg:",
+              description: "Laptops and up",
+            },
+            {
+              name: "xl",
+              type: "1280px",
+              default: "xl:",
+              description: "Desktops and up",
+            },
             {
               name: "2xl",
               type: "1536px",
+              default: "2xl:",
               description: "Large desktops and up",
             },
           ]}
@@ -44,19 +64,7 @@ export function DeveloperPanelSection() {
         <h3 className="text-muted-foreground mb-4 font-mono text-sm font-semibold tracking-wide uppercase">
           Spacing Scale
         </h3>
-        <div className="flex flex-wrap items-end gap-3">
-          {SPACING_SCALE.map((step) => (
-            <div key={step} className="flex flex-col items-center gap-1">
-              <div
-                className="bg-primary w-4"
-                style={{ height: `calc(var(--spacing) * ${step})` }}
-              />
-              <span className="text-muted-foreground font-mono text-xs">
-                {step}
-              </span>
-            </div>
-          ))}
-        </div>
+        <SpacingScale />
       </div>
 
       <div>
@@ -64,6 +72,7 @@ export function DeveloperPanelSection() {
           CSS Variables
         </h3>
         <PropsTable
+          columns={{ type: "Kind" }}
           rows={SEMANTIC_COLOR_TOKENS.map((token) => ({
             name: token.cssVar,
             type: "color",

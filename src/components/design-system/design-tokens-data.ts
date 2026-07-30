@@ -51,11 +51,23 @@ export const SPACING_SCALE = [
 ];
 
 export const RADIUS_SCALE = [
-  { name: "sm", className: "rounded-sm" },
-  { name: "md", className: "rounded-md" },
-  { name: "lg", className: "rounded-lg" },
-  { name: "xl", className: "rounded-xl" },
-  { name: "full", className: "rounded-full" },
+  {
+    name: "sm",
+    className: "rounded-sm",
+    value: "calc(var(--radius) - 4px)",
+  },
+  {
+    name: "md",
+    className: "rounded-md",
+    value: "calc(var(--radius) - 2px)",
+  },
+  { name: "lg", className: "rounded-lg", value: "var(--radius)" },
+  {
+    name: "xl",
+    className: "rounded-xl",
+    value: "calc(var(--radius) + 4px)",
+  },
+  { name: "full", className: "rounded-full", value: "9999px" },
 ];
 
 export const SHADOW_SCALE = [
@@ -69,19 +81,32 @@ export interface MotionToken {
   name: string;
   duration: string;
   easing: string;
+  usage: string;
 }
 
 export const MOTION_TOKENS: MotionToken[] = [
-  { name: "MotionReveal (default)", duration: "0.5s", easing: "easeOut" },
-  { name: "GlassReflection sweep", duration: "0.8s", easing: "easeInOut" },
+  {
+    name: "MotionReveal (default)",
+    duration: "0.5s",
+    easing: "easeOut",
+    usage: "Scroll-triggered content reveal",
+  },
+  {
+    name: "GlassReflection sweep",
+    duration: "0.8s",
+    easing: "easeInOut",
+    usage: "Hover sheen sweep on glass surfaces",
+  },
   {
     name: "useFloatingAnimation (default)",
     duration: "2s",
     easing: "sine.inOut",
+    usage: "Idle float loop for 3D food models",
   },
   {
     name: "CameraController (default)",
     duration: "2.5s",
     easing: "power2.out",
+    usage: "Camera pan/tween when focusing a dish",
   },
 ];

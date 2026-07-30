@@ -8,6 +8,7 @@ import {
   SHADOW_SCALE,
   MOTION_TOKENS,
 } from "@/components/design-system/design-tokens-data";
+import { SpacingScale } from "@/components/design-system/spacing-scale";
 
 export function DesignTokensSection() {
   return (
@@ -25,7 +26,7 @@ export function DesignTokensSection() {
             <TokenSwatch
               key={token.cssVar}
               name={token.name}
-              value={token.hex}
+              value={`${token.hex} · var(${token.cssVar})`}
               swatchStyle={{ backgroundColor: token.hex }}
             />
           ))}
@@ -70,16 +71,23 @@ export function DesignTokensSection() {
 
       <div>
         <h3 className="text-muted-foreground mb-4 font-mono text-sm font-semibold tracking-wide uppercase">
+          Spacing
+        </h3>
+        <SpacingScale />
+      </div>
+
+      <div>
+        <h3 className="text-muted-foreground mb-4 font-mono text-sm font-semibold tracking-wide uppercase">
           Radius
         </h3>
-        <div className="flex flex-wrap gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
           {RADIUS_SCALE.map((radius) => (
-            <div key={radius.name} className="flex flex-col items-center gap-2">
-              <div className={`bg-primary size-16 ${radius.className}`} />
-              <span className="text-muted-foreground font-mono text-xs">
-                {radius.name}
-              </span>
-            </div>
+            <TokenSwatch
+              key={radius.name}
+              name={radius.name}
+              value={`${radius.className} · ${radius.value}`}
+              swatchClassName={`bg-primary ${radius.className}`}
+            />
           ))}
         </div>
       </div>
@@ -88,16 +96,14 @@ export function DesignTokensSection() {
         <h3 className="text-muted-foreground mb-4 font-mono text-sm font-semibold tracking-wide uppercase">
           Shadows
         </h3>
-        <div className="flex flex-wrap gap-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {SHADOW_SCALE.map((shadow) => (
-            <div key={shadow.name} className="flex flex-col items-center gap-2">
-              <div
-                className={`bg-card size-16 rounded-lg ${shadow.className}`}
-              />
-              <span className="text-muted-foreground font-mono text-xs">
-                {shadow.name}
-              </span>
-            </div>
+            <TokenSwatch
+              key={shadow.name}
+              name={shadow.name}
+              value={shadow.className}
+              swatchClassName={`bg-card rounded-lg ${shadow.className}`}
+            />
           ))}
         </div>
       </div>
@@ -107,11 +113,12 @@ export function DesignTokensSection() {
           Motion Tokens
         </h3>
         <PropsTable
+          columns={{ type: "Duration", default: "Easing" }}
           rows={MOTION_TOKENS.map((token) => ({
             name: token.name,
             type: token.duration,
             default: token.easing,
-            description: "duration / easing",
+            description: token.usage,
           }))}
         />
       </div>

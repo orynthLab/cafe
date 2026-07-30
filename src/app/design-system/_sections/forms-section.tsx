@@ -22,24 +22,33 @@ export function FormsSection() {
       description="Text input, search, select, checkbox, radio, and the quantity stepper."
     >
       <ComponentDemo name="Input">
-        <Input placeholder="Your name" className="max-w-xs" />
+        <div className="flex max-w-xs flex-col gap-1.5">
+          <Label htmlFor="demo-name">Name</Label>
+          <Input id="demo-name" placeholder="Your name" />
+        </div>
       </ComponentDemo>
 
       <ComponentDemo name="SearchInput">
-        <SearchInput placeholder="Search the menu..." className="max-w-xs" />
+        <div className="flex max-w-xs flex-col gap-1.5">
+          <Label htmlFor="demo-search">Search</Label>
+          <SearchInput id="demo-search" placeholder="Search the menu..." />
+        </div>
       </ComponentDemo>
 
       <ComponentDemo name="Select">
-        <Select defaultValue="dine-in">
-          <SelectTrigger className="max-w-xs">
-            <SelectValue placeholder="Order type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="dine-in">Dine in</SelectItem>
-            <SelectItem value="takeaway">Takeaway</SelectItem>
-            <SelectItem value="delivery">Delivery</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex max-w-xs flex-col gap-1.5">
+          <Label htmlFor="demo-order-type">Order type</Label>
+          <Select defaultValue="dine-in">
+            <SelectTrigger id="demo-order-type" className="w-full">
+              <SelectValue placeholder="Order type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="dine-in">Dine in</SelectItem>
+              <SelectItem value="takeaway">Takeaway</SelectItem>
+              <SelectItem value="delivery">Delivery</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </ComponentDemo>
 
       <ComponentDemo name="Checkbox">

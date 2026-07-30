@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 export default function DesignSystemPage() {
   return (
-    <div className="mx-auto flex max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="min-w-0 flex-1">
+    <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:px-8">
+      <main className="min-w-0 flex-1">
         <header className="mb-12">
           <h1 className="font-display text-4xl font-bold">Design System</h1>
           <p className="text-muted-foreground mt-2 max-w-2xl">
@@ -42,7 +42,7 @@ export default function DesignSystemPage() {
         <AnimationSection />
         <ThreeDShowcaseSection />
         <DeveloperPanelSection />
-      </div>
+      </main>
 
       <SidebarNav sections={DESIGN_SYSTEM_SECTIONS} />
     </div>

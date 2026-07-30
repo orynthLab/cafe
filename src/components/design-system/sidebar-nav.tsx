@@ -60,6 +60,7 @@ function NavLinks({
           key={section.id}
           href={`#${section.id}`}
           onClick={onNavigate}
+          aria-current={activeId === section.id ? "true" : undefined}
           className={cn(
             "rounded-md px-2 py-1.5 font-mono text-xs tracking-wide uppercase transition-colors",
             activeId === section.id

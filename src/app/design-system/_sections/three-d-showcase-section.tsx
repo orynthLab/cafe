@@ -3,12 +3,18 @@
 import dynamic from "next/dynamic";
 import { ShowcaseSection } from "@/components/design-system/showcase-section";
 import { LoadingScreen } from "@/components/loading/loading-screen";
+import { useSceneLoadingProgress } from "@/hooks/use-scene-loading-progress";
+
+function ThreeDShowcaseLoadingFallback() {
+  const progress = useSceneLoadingProgress();
+  return <LoadingScreen progress={progress} message="Loading 3D scene..." />;
+}
 
 const ThreeDShowcase = dynamic(
   () => import("./three-d-showcase").then((mod) => mod.ThreeDShowcase),
   {
     ssr: false,
-    loading: () => <LoadingScreen message="Loading 3D scene..." />,
+    loading: () => <ThreeDShowcaseLoadingFallback />,
   },
 );
 

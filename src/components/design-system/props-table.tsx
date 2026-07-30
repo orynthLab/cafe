@@ -5,20 +5,30 @@ export interface PropRow {
   description: string;
 }
 
-export interface PropsTableProps {
-  rows: PropRow[];
+export interface PropsTableColumns {
+  name?: string;
+  type?: string;
+  default?: string;
+  description?: string;
 }
 
-export function PropsTable({ rows }: PropsTableProps) {
+export interface PropsTableProps {
+  rows: PropRow[];
+  columns?: PropsTableColumns;
+}
+
+export function PropsTable({ rows, columns }: PropsTableProps) {
   return (
     <div className="border-border overflow-x-auto rounded-lg border">
       <table className="w-full text-left text-sm">
         <thead className="bg-muted/50 text-muted-foreground font-mono text-xs tracking-wide uppercase">
           <tr>
-            <th className="px-4 py-2">Name</th>
-            <th className="px-4 py-2">Type</th>
-            <th className="px-4 py-2">Default</th>
-            <th className="px-4 py-2">Description</th>
+            <th className="px-4 py-2">{columns?.name ?? "Name"}</th>
+            <th className="px-4 py-2">{columns?.type ?? "Type"}</th>
+            <th className="px-4 py-2">{columns?.default ?? "Default"}</th>
+            <th className="px-4 py-2">
+              {columns?.description ?? "Description"}
+            </th>
           </tr>
         </thead>
         <tbody>
