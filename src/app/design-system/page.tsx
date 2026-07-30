@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { SidebarNav } from "@/components/design-system/sidebar-nav";
 import { DESIGN_SYSTEM_SECTIONS } from "@/components/design-system/sections-data";
 import { DesignTokensSection } from "./_sections/design-tokens-section";
+import { ButtonsSection } from "./_sections/buttons-section";
+import { FormsSection } from "./_sections/forms-section";
 
 export const metadata: Metadata = {
   title: "Design System — Goswami Cafe",
@@ -22,6 +24,8 @@ export default function DesignSystemPage() {
         </header>
 
         <DesignTokensSection />
+        <ButtonsSection />
+        <FormsSection />
       </div>
 
       <SidebarNav sections={DESIGN_SYSTEM_SECTIONS} />
